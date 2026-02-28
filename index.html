@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HelpDesk + Knowledge Base | Het Patel</title>
+  <meta name="description" content="Professional helpdesk dashboard (Tickets + Knowledge Base) built with HTML/CSS/JS and localStorage." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="app">
+    <aside class="side">
+      <div class="side-top">
+        <div class="logo">
+          <div class="logo-mark" aria-hidden="true"></div>
+          <div>
+            <div class="logo-title">HelpDesk</div>
+            <div class="logo-sub">Tickets + KB</div>
+          </div>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-item active" data-route="tickets" type="button">
+            <span class="nav-dot" aria-hidden="true"></span> Tickets
+          </button>
+          <button class="nav-item" data-route="kb" type="button">
+            <span class="nav-dot" aria-hidden="true"></span> Knowledge Base
+          </button>
+          <button class="nav-item" data-route="reports" type="button">
+            <span class="nav-dot" aria-hidden="true"></span> Reports
+          </button>
+        </nav>
+
+        <div class="side-card">
+          <div class="side-card-title">Profile</div>
+          <div class="side-card-body">
+            <div class="minirow"><span class="k">Owner</span><span>Het Patel</span></div>
+            <div class="minirow"><span class="k">Location</span><span>Mississauga, ON</span></div>
+            <div class="minirow"><span class="k">GitHub</span><a href="https://github.com/pahetraj" target="_blank" rel="noreferrer">pahetraj</a></div>
+            <div class="minirow"><span class="k">LinkedIn</span><a href="https://www.linkedin.com/in/het-patel18" target="_blank" rel="noreferrer">het-patel18</a></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="side-bottom">
+        <button id="seedBtn" class="btn secondary" type="button">Seed demo data</button>
+        <button id="exportBtn" class="btn secondary" type="button">Export tickets CSV</button>
+        <button id="resetBtn" class="btn danger" type="button">Reset local data</button>
+        <div class="tiny muted">Data is stored in your browser (localStorage).</div>
+      </div>
+    </aside>
+
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="crumb" id="crumb">Tickets</div>
+        <div class="muted small" id="subtitle">Manage support requests and document resolutions.</div>
+      </div>
+
+      <div class="topbar-right">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-num" id="kpiOpen">0</div>
+            <div class="kpi-label">New</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiInProgress">0</div>
+            <div class="kpi-label">In Progress</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiResolved">0</div>
+            <div class="kpi-label">Resolved</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-num" id="kpiSlaRisk">0</div>
+            <div class="kpi-label">SLA risk</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <!-- TICKETS -->
+      <section id="view-tickets" class="view">
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Create / Update ticket</h2>
+              <div class="muted small">Tip: click a row to edit.</div>
+            </div>
+
+            <form id="ticketForm" class="form">
+              <input type="hidden" name="id" value="" />
+
+              <label>
+                Title
+                <input name="title" required maxlength="80" placeholder="VPN not connecting (Error 809)" />
+              </label>
+
+              <label>
+                Requester (name/email)
+                <input name="requester" required maxlength="80" placeholder="user@company.com" />
+              </label>
+
+              <div class="row2">
+                <label>
+                  Category
+                  <select name="category" required>
+                    <option value="Access">Access</option>
+                    <option value="Account">Account</option>
+                    <option value="Networking" selected>Networking</option>
+                    <option value="Hardware">Hardware</option>
+                    <option value="Software">Software</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </label>
+
+                <label>
+                  Priority
+                  <select name="priority" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Urgent">Urgent</option>
+                  </select>
+                </label>
+              </div>
+
+              <label>
+                Status
+                <select name="status" required>
+                  <option value="New" selected>New</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </label>
+
+              <label>
+                Description
+                <textarea name="description" rows="4" required placeholder="Symptoms, device, error message, steps tried..."></textarea>
+              </label>
+
+              <label>
+                Resolution notes
+                <textarea name="resolution" rows="3" placeholder="What fixed it? Any follow-up?"></textarea>
+              </label>
+
+              <label>
+                Link KB article
+                <select name="kbLink">
+                  <option value="">None</option>
+                </select>
+              </label>
+
+              <div class="btnrow">
+                <button class="btn" type="submit" id="saveTicketBtn">Save ticket</button>
+                <button class="btn secondary" type="button" id="clearTicketBtn">Clear</button>
+                <button class="btn danger" type="button" id="deleteTicketBtn" disabled>Delete</button>
+              </div>
+
+              <div class="muted tiny" id="ticketMeta"></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Ticket queue</h2>
+              <div class="muted small">Search + filter + sort.</div>
+            </div>
+
+            <div class="filters">
+              <input id="ticketSearch" placeholder="Search title/requester/description..." />
+              <div class="row3">
+                <select id="statusFilter">
+                  <option value="All" selected>All status</option>
+                  <option value="New">New</option>
+                  <option value="In Progress">In Progress</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+                <select id="priorityFilter">
+                  <option value="All" selected>All priority</option>
+                  <option value="Urgent">Urgent</option>
+                  <option value="High">High</option>
+                  <option value="Medium">Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+                <select id="sortBy">
+                  <option value="updated" selected>Sort: Recently updated</option>
+                  <option value="created">Sort: Recently created</option>
+                  <option value="priority">Sort: Priority</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tablewrap">
+              <table class="table" aria-label="Tickets table">
+                <thead>
+                  <tr>
+                    <th>Title</th>
+                    <th>Status</th>
+                    <th>Priority</th>
+                    <th>Requester</th>
+                    <th>Updated</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketRows"></tbody>
+              </table>
+            </div>
+
+            <div class="empty muted" id="ticketEmpty">No tickets yet. Create one on the left.</div>
+          </section>
+        </div>
+      </section>
+
+      <!-- KB -->
+      <section id="view-kb" class="view hidden">
+        <div class="grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Create / Update article</h2>
+              <div class="muted small">Tip: click a card to edit.</div>
+            </div>
+
+            <form id="kbForm" class="form">
+              <input type="hidden" name="id" value="" />
+
+              <label>
+                Title
+                <input name="title" required maxlength="90" placeholder="Fix Wi‑Fi connected but no internet" />
+              </label>
+
+              <label>
+                Tags (comma-separated)
+                <input name="tags" maxlength="140" placeholder="networking, wifi, dns" />
+              </label>
+
+              <label>
+                Body (steps)
+                <textarea name="body" rows="10" required placeholder="1) ... 2) ... 3) ..."></textarea>
+              </label>
+
+              <div class="btnrow">
+                <button class="btn" type="submit">Save article</button>
+                <button class="btn secondary" type="button" id="clearKbBtn">Clear</button>
+                <button class="btn danger" type="button" id="deleteKbBtn" disabled>Delete</button>
+              </div>
+
+              <div class="muted tiny" id="kbMeta"></div>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Knowledge Base</h2>
+              <div class="muted small">Search by title, tag, or content.</div>
+            </div>
+
+            <div class="filters">
+              <input id="kbSearch" placeholder="Search KB..." />
+            </div>
+
+            <div class="kbgrid" id="kbGrid"></div>
+            <div class="empty muted" id="kbEmpty">No articles yet. Create one on the left.</div>
+          </section>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section id="view-reports" class="view hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Reports</h2>
+            <div class="muted small">Quick metrics you can demo in interviews.</div>
+          </div>
+
+          <div class="reportgrid">
+            <div class="reportcard">
+              <div class="reporttitle">By category</div>
+              <div class="reportbody" id="repCategory"></div>
+            </div>
+            <div class="reportcard">
+              <div class="reporttitle">By priority</div>
+              <div class="reportbody" id="repPriority"></div>
+            </div>
+            <div class="reportcard">
+              <div class="reporttitle">By status</div>
+              <div class="reportbody" id="repStatus"></div>
+            </div>
+            <div class="reportcard">
+              <div class="reporttitle">KB coverage</div>
+              <div class="reportbody" id="repCoverage"></div>
+            </div>
+          </div>
+
+          <div class="muted small" style="margin-top:10px;">
+            Next upgrade (if you want): add role-based accounts and multi-user storage with a backend.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
